@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recipe AI</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script>
+        tailwind.config = { darkMode: 'class' }
+    </script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; transition: all 0.3s ease; }
+        .glass { 
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+        }
+        .dark .glass {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        /* Animasi */
+        @keyframes reveal {
+            from { opacity: 0; transform: translateY(20px); filter: blur(10px); }
+            to { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+        .animate-reveal {
+            animation: reveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        
+        @keyframes soft-pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.7; }
+        }
+        .animate-soft-pulse {
+            animation: soft-pulse 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+
+<body class="bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col relative">
+
+    <div id="loading-overlay" class="fixed inset-0 z-[100] hidden flex-col items-center justify-center bg-white/80 dark:bg-slate-950/80 backdrop-blur-md">
+        <div class="relative">
+            <div class="w-24 h-24 border-4 border-orange-500/20 border-t-orange-500 rounded-full animate-spin"></div>
+            <div class="absolute inset-0 flex items-center justify-center animate-soft-pulse">
+                <i class="ph ph-cooking-pot text-4xl text-orange-500"></i>
+            </div>
+        </div>
+        <p class="mt-6 font-semibold text-lg tracking-wide animate-pulse text-orange-600">Chef Gemini sedang meracik...</p>
+    </div>
+
+    <header class="fixed top-0 w-full z-50 px-6 py-4 flex justify-between items-center no-print glass border-b border-slate-100 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+            <div class="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center text-white">
+                <i class="ph ph-cooking-pot font-bold"></i>
+            </div>
+            <span class="font-bold tracking-tight text-lg">Recipe <span class="text-orange-500">AI</span></span>
+        </div>
+        <button id="themeToggle" class="p-2.5 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl hover:scale-105 transition-all">
+            <i id="themeIcon" class="ph ph-moon text-xl text-slate-600 dark:text-orange-400"></i>
+        </button>
+    </header>
+
+    <main class="flex-grow flex flex-col items-center justify-start pt-32 pb-40 px-6">
+        
+        {{if not .Response}}
+        <div id="hero" class="max-w-2xl w-full text-center mt-20 animate-reveal">
+            <div class="inline-flex items-center gap-2 px-4 py-2 bg-orange-50 dark:bg-orange-500/10 text-orange-600 dark:text-orange-500 rounded-full text-sm font-medium mb-6">
+                <i class="ph ph-sparkle"></i>
+                <span>Powered by Gemini 2.5 Flash</span>
+            </div>
+            <h2 class="text-4xl md:text-5xl font-extrabold tracking-tight mb-4">
+                Apa yang ada di <span class="text-orange-500">Kulkasmu?</span>
+            </h2>
+            <p class="text-slate-500 dark:text-slate-400 text-lg">
+                Sebutkan bahan-bahanmu, AI akan membuatkan resep yang pas.
+            </p>
+        </div>
+        {{else}}
+        <div id="recipe-card" class="max-w-3xl w-full bg-slate-50 dark:bg-slate-900/50 rounded-[2.5rem] p-8 md:p-12 border border-slate-100 dark:border-slate-800 animate-reveal shadow-2xl shadow-orange-500/5">
+            <div class="flex items-center gap-4 mb-8">
+                <div class="w-12 h-12 bg-orange-500 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-orange-500/20">
+                    <i class="ph ph-chef-hat text-2xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold">Resep Untukmu</h3>
+                    <p class="text-sm text-slate-400">Hasil racikan cerdas AI</p>
+                </div>
+            </div>
+            
+            <div class="text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap text-lg selection:bg-orange-100 dark:selection:bg-orange-500/30">
+                {{.Response}}
+            </div>
+
+            <div class="mt-12 pt-6 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center text-[10px] text-slate-400 uppercase tracking-widest font-bold">
+                <span>GO 1.22 & GEMINI 2.5</span>
+                <span>© 2026 Dapur AI</span>
+            </div>
+        </div>
+        {{end}}
+
+        {{if .Error}}
+        <div class="mt-6 max-w-lg w-full p-4 bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 rounded-2xl border border-red-100 dark:border-red-500/20 text-sm font-medium text-center animate-reveal">
+            <i class="ph ph-warning-circle text-lg align-middle mr-1"></i> {{.Error}}
+        </div>
+        {{end}}
+    </main>
+
+    <footer class="fixed bottom-0 w-full px-6 pb-10 pt-4 flex justify-center no-print">
+        <div class="max-w-3xl w-full glass border border-slate-200 dark:border-slate-800 rounded-[2.5rem] p-2 shadow-2xl shadow-slate-200 dark:shadow-none transition-all focus-within:ring-4 focus-within:ring-orange-500/10">
+            <form id="recipeForm" action="/" method="POST" class="relative flex items-center">
+                <textarea 
+                    name="ingredients" 
+                    id="ingredients"
+                    rows="1" 
+                    class="w-full pl-6 pr-16 py-4 bg-transparent outline-none resize-none text-slate-700 dark:text-slate-200 placeholder:text-slate-400 text-lg"
+                    placeholder="Sebutkan bahan-bahannya..."
+                    required
+                >{{.Ingredients}}</textarea>
+                
+                <button type="submit" id="submitBtn" 
+                    class="absolute right-2 w-12 h-12 bg-orange-500 hover:bg-orange-600 text-white rounded-full flex items-center justify-center transition-all active:scale-90 shadow-lg shadow-orange-500/30">
+                    <i class="ph ph-paper-plane-right text-xl"></i>
+                </button>
+            </form>
+        </div>
+    </footer>
+
+    <script>
+        // DARK MODE TOGGLE: Mengubah tema dan menyimpannya di browser (Local Storage)
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const html = document.documentElement;
+
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            html.classList.add('dark');
+            themeIcon.classList.replace('ph-moon', 'ph-sun');
+        }
+
+        themeToggle.addEventListener('click', () => {
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                themeIcon.classList.replace('ph-sun', 'ph-moon');
+                localStorage.setItem('theme', 'light');
+            } else {
+                html.classList.add('dark');
+                themeIcon.classList.replace('ph-moon', 'ph-sun');
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+
+        // TEXTAREA AUTO-RESIZE: Biar kotak ketik membesar ke atas (ala ChatGPT)
+        const tx = document.getElementById('ingredients');
+        tx.addEventListener("input", function() {
+            this.style.height = "auto";
+            this.style.height = (this.scrollHeight) + "px";
+        });
+
+        // FORM SUBMIT HANDLER: Mengaktifkan animasi loading saat tombol diklik
+        const form = document.getElementById('recipeForm');
+        const overlay = document.getElementById('loading-overlay');
+        const hero = document.getElementById('hero');
+        const card = document.getElementById('recipe-card');
+
+        form.addEventListener('submit', function() {
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+            
+            // Memberikan efek blur pada konten di belakang loading
+            if(hero) hero.style.filter = "blur(10px)";
+            if(card) card.style.filter = "blur(10px)";
+        });
+    </script>
+</body>
+</html>
